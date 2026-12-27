@@ -1,0 +1,24 @@
+name: Publish Turbo Uostas 3.3
+on:
+  push:
+    branches: [turbo-33-full]
+    paths: ['parts/*']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify and publish the signed APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          cat parts/part-* > TurboUostas-3.3.apk
+          echo 'c5d54a88c972674f0665b719aae502a41cd250fb79423b577cc1bd2e82824fde  TurboUostas-3.3.apk' > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+          gh release create v3.3-full TurboUostas-3.3.apk SHA256SUMS.txt --target "$GITHUB_SHA" --title 'Turbo Uostas 3.3 HD · Android' --notes 'Pilna bandomoji versija · Android 8+ · 526,5 MB. Atsisiųskite TurboUostas-3.3.apk. Test build signed with a test key.' --prerelease
